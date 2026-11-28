@@ -1,5 +1,7 @@
 # Cifras Transpositor
 
+**Navegação** · [Primeira versão](#primeira-versão) · [Executar](#executar) · [Limites e próximos passos](#limites-e-próximos-passos) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 CLI em **Rust** para mudar o tom de linhas de cifras, incluindo acidentes, extensões e baixo invertido. Exemplo: `C#m7/G#` transposto dois semitons abaixo resulta em `Bm7/F#`.
 
 ## Primeira versão
@@ -84,3 +86,9 @@ O relatório musical (`--formato=relatorio`) apresenta agora **Sequência simpli
 ## Roteiro de qualidade
 
 Consulte o [guia de validação e manutenção](docs/GUIA_DE_VALIDACAO.md) para reproduzir testes, entender as limitações e revisar mudanças com segurança.
+
+## Código e roteiro de estudo
+
+Como manter a extensão e o baixo de um acorde durante uma mudança de tom? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
