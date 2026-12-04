@@ -1,7 +1,9 @@
 mod music;
 mod songbook;
 
-use std::{env, fs, io::{self, Read}, process};
+use std::{env, fs::File, io::{self, Read}, process};
+
+const MAX_INPUT_BYTES: usize = 2 * 1024 * 1024;
 
 fn note(input: &str, shift: i32, flats: bool) -> Option<(String, usize)> {
     let (pitch, used) = music::pitch(input)?;
@@ -109,10 +111,21 @@ fn render(input: &str, shift: i32, flats: bool, format: &str) -> String {
     }
 }
 
+fn read_input(reader: impl Read) -> io::Result<String> {
+    // Read at most one byte beyond the limit, including on stdin and pipes.
+    let mut bytes = Vec::new();
+    reader.take((MAX_INPUT_BYTES + 1) as u64).read_to_end(&mut bytes)?;
+    if bytes.len() > MAX_INPUT_BYTES {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "A entrada excede 2 MiB"));
+    }
+    String::from_utf8(bytes)
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "A entrada deve ser UTF-8"))
+}
+
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
-        println!("Uso: cifras-transpositor SEMITONS [ARQUIVO|-] [--bemol] [--formato=texto|chordpro|html|relatorio]\nSem arquivo, lê stdin. Reconhece linhas de cifras e acordes [C] embutidos na letra.\nFormatos adicionais: ChordPro, HTML escapado e relatório de análise musical.");
+        println!("Uso: cifras-transpositor SEMITONS [ARQUIVO|-] [--bemol] [--formato=texto|chordpro|html|relatorio]\nSem arquivo, lê stdin. Aceita até 2 MiB em UTF-8. Reconhece linhas de cifras e acordes [C] embutidos na letra.\nFormatos adicionais: ChordPro, HTML escapado e relatório de análise musical.");
         return Ok(());
     }
     let shift: i32 = args[0].parse().map_err(|_| "SEMITONS deve ser inteiro")?;
@@ -129,8 +142,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .filter(|a| a.as_str() != "--bemol" && !a.starts_with("--formato=")).collect();
     if paths.len() > 1 { return Err("Informe somente um arquivo".into()); }
     let input = match paths.first() {
-        Some(p) if p.as_str() != "-" => fs::read_to_string(p)?,
-        _ => { let mut text=String::new(); io::stdin().read_to_string(&mut text)?; text }
+        Some(p) if p.as_str() != "-" => read_input(File::open(p)?)?,
+        _ => read_input(io::stdin().lock())?,
     };
     print!("{}", render(&input, shift, flats, format));
     Ok(())
@@ -140,6 +153,26 @@ fn main() { if let Err(error) = run() { eprintln!("Erro: {error}"); process::exi
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn bounded_input_counts_bytes_and_stops_at_first_byte_over_limit() {
+        let exact = "á".repeat(MAX_INPUT_BYTES / 2);
+        assert_eq!(read_input(exact.as_bytes()).unwrap(), exact);
+
+        let oversized = vec![b'a'; MAX_INPUT_BYTES * 2];
+        let mut input = io::Cursor::new(oversized);
+        let failure = read_input(&mut input).unwrap_err();
+        assert_eq!(failure.kind(), io::ErrorKind::InvalidData);
+        assert_eq!(failure.to_string(), "A entrada excede 2 MiB");
+        assert_eq!(input.position(), (MAX_INPUT_BYTES + 1) as u64);
+    }
+
+    #[test]
+    fn bounded_input_rejects_invalid_utf8_and_preserves_bom_for_renderer() {
+        let failure = read_input(&[b'C', 0xff][..]).unwrap_err();
+        assert_eq!(failure.to_string(), "A entrada deve ser UTF-8");
+        assert_eq!(read_input("\u{feff}C\r\n".as_bytes()).unwrap(), "\u{feff}C\r\n");
+    }
+
     #[test]
     fn bom_does_not_hide_first_chord_or_directive() {
         assert_eq!(render("\u{feff}C  F\r\n", 2, false, "texto"), "D  G\r\n");
