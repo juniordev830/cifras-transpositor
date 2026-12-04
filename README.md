@@ -25,13 +25,15 @@ printf '[Am]Cantarei [G/B]com alegria\n' | cargo run --offline -- 2
 cargo test --offline
 ```
 
+A entrada (arquivo ou stdin) deve estar em UTF-8 e ter até 2 MiB (2.097.152 bytes). Acima desse limite, o comando termina com erro sem produzir saída parcial.
+
 O resultado vai para a saída padrão. Para salvar, redirecione para **outro arquivo**, evitando substituir a entrada.
 
 ## Estrutura e validação
 
 `src/main.rs` contém o parser, a transformação pura e o adaptador de CLI. `examples/` traz conteúdo fictício/autoral. O workflow em `.github/workflows/ci.yml` compila, testa e executa o exemplo em Rust 1.85.
 
-O ambiente de preparação não possui compilador Rust; a validação executável está a cargo do GitHub Actions. Consulte a execução do commit para conhecer seu resultado.
+O GitHub Actions usa Rust 1.85.0. Execute `cargo test --offline` também localmente para conferir a mesma suíte.
 
 ## Limites e próximos passos
 
