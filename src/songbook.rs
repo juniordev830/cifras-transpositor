@@ -230,9 +230,9 @@ impl Song {
                 Line::Plain { text, .. } => {
                     let tokens: Vec<_> = text.split_whitespace().collect();
                     if !tokens.is_empty() && tokens.iter().all(|token| {
-                        *token == "|" || crate::chord(token, 0, false).is_some()
+                        crate::is_measure_marker(token) || crate::chord(token, 0, false).is_some()
                     }) {
-                        chords.extend(tokens.iter().filter(|token| **token != "|").map(|s| s.to_string()));
+                        chords.extend(tokens.iter().filter(|token| !crate::is_measure_marker(token)).map(|s| s.to_string()));
                     }
                 }
                 Line::Directive { .. } => {}
