@@ -11,21 +11,35 @@ fn note(input: &str, shift: i32, flats: bool) -> Option<(String, usize)> {
     Some((music::name(shifted, flats).to_owned(), used))
 }
 
+// The slash in the 6/9 extension is not an inversion separator.
+fn chord_parts(tail: &str) -> Option<(&str, Option<&str>)> {
+    if tail == "6/9" {
+        return Some(("6/9", None));
+    }
+    let (suffix, bass) = if let Some(bass) = tail.strip_prefix("6/9/") {
+        ("6/9", Some(bass))
+    } else if let Some((suffix, bass)) = tail.split_once('/') {
+        (suffix, Some(bass))
+    } else {
+        (tail, None)
+    };
+    if bass.is_some_and(|b| b.contains('/')) { return None; }
+    Some((suffix, bass))
+}
+
 fn chord(token: &str, shift: i32, flats: bool) -> Option<String> {
     let (name, used) = note(token, shift, flats)?;
-    let mut parts = token[used..].split('/');
-    let suffix = parts.next()?;
+    let (suffix, bass) = chord_parts(&token[used..])?;
     // Explicit grammar prevents treating arbitrary words as chords.
     let mut rest = suffix;
     if let Some(s) = ["maj", "min", "dim", "aug", "sus", "add", "m", "°", "ø"].iter().find(|s| rest.starts_with(**s)) {
         rest = &rest[s.len()..];
     }
-    if !rest.chars().all(|c| c.is_ascii_digit() || "#b♯♭()+-".contains(c)) { return None; }
-    let bass = match parts.next() {
+    if suffix != "6/9" && !rest.chars().all(|c| c.is_ascii_digit() || "#b♯♭()+-".contains(c)) { return None; }
+    let bass = match bass {
         Some(b) => { let (transposed, n) = note(b, shift, flats)?; if n != b.len() { return None; } format!("/{transposed}") },
         None => String::new()
     };
-    if parts.next().is_some() { return None; }
     Some(format!("{name}{suffix}{bass}"))
 }
 

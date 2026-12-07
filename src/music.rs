@@ -55,10 +55,12 @@ pub fn parse_chord(value: &str) -> Option<ChordSymbol> {
     // Reuse the existing grammar; this avoids interpreting lyric words as chords.
     crate::chord(value, 0, false)?;
     let (root, used) = pitch(value)?;
-    let mut pieces = value[used..].split('/');
-    let suffix = pieces.next()?.to_owned();
-    let bass = pieces.next().map(pitch).transpose_option()?;
-    if pieces.next().is_some() { return None; }
+    let (suffix, bass) = crate::chord_parts(&value[used..])?;
+    let suffix = suffix.to_owned();
+    let bass = match bass {
+        Some(bass) => Some(pitch(bass)?.0),
+        None => None,
+    };
     let quality = if ["dim", "°", "ø", "m7b5", "m7♭5", "min7b5", "min7♭5"]
         .iter().any(|marker| suffix.starts_with(*marker)) {
         Quality::Diminished
@@ -74,19 +76,6 @@ pub fn parse_chord(value: &str) -> Option<ChordSymbol> {
         Quality::Major
     };
     Some(ChordSymbol { root, quality, suffix, bass })
-}
-
-trait OptionPitch {
-    fn transpose_option(self) -> Option<Option<u8>>;
-}
-impl OptionPitch for Option<Option<(u8, usize)>> {
-    fn transpose_option(self) -> Option<Option<u8>> {
-        match self {
-            None => Some(None),
-            Some(Some((pitch, _))) => Some(Some(pitch)),
-            Some(None) => None,
-        }
-    }
 }
 
 pub fn name(pitch: u8, flats: bool) -> &'static str {
