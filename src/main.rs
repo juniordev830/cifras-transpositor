@@ -75,12 +75,16 @@ fn bracketed_line(input: &str, shift: i32, flats: bool) -> Option<String> {
     changed.then_some(output)
 }
 
+fn is_measure_marker(token: &str) -> bool {
+    matches!(token, "|" | "||" | "|:" | ":|" | ":|:")
+}
+
 fn line(input: &str, shift: i32, flats: bool) -> String {
     if let Some(transposed) = bracketed_line(input, shift, flats) {
         return transposed;
     }
     let tokens: Vec<&str> = input.split_whitespace().collect();
-    if tokens.is_empty() || tokens.iter().any(|t| *t != "|" && chord(t, shift, flats).is_none()) {
+    if tokens.is_empty() || tokens.iter().any(|t| !is_measure_marker(t) && chord(t, shift, flats).is_none()) {
         return input.to_owned();
     }
     // Keep chord starting columns when there is enough whitespace; never join chords.

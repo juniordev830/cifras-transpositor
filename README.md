@@ -25,6 +25,8 @@ printf '[Am]Cantarei [G/B]com alegria\n' | cargo run --offline -- 2
 cargo test --offline
 ```
 
+Em linhas de cifras, barras e repetições separadas por espaços (`|`, `||`, `|:`, `:|` e `:|:`) são preservadas. Elas não contam como acordes no relatório.
+
 A extensão `6/9` é preservada na cifra; por exemplo, ao subir dois semitons, `C6/9/E` vira `D6/9/F#`. A última barra é a que indica o baixo.
 
 A entrada (arquivo ou stdin) deve estar em UTF-8 e ter até 2 MiB (2.097.152 bytes). Acima desse limite, o comando termina com erro sem produzir saída parcial.
