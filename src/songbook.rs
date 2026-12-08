@@ -228,11 +228,10 @@ impl Song {
                     }
                 }
                 Line::Plain { text, .. } => {
-                    let tokens: Vec<_> = text.split_whitespace().collect();
-                    if !tokens.is_empty() && tokens.iter().all(|token| {
-                        crate::is_measure_marker(token) || crate::chord(token, 0, false).is_some()
-                    }) {
-                        chords.extend(tokens.iter().filter(|token| !crate::is_measure_marker(token)).map(|s| s.to_string()));
+                    if let Some(tokens) = crate::chord_line_tokens(text) {
+                        chords.extend(tokens.into_iter()
+                            .filter(|token| !crate::is_measure_marker(token))
+                            .map(str::to_owned));
                     }
                 }
                 Line::Directive { .. } => {}
