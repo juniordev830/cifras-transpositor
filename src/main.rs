@@ -75,18 +75,45 @@ fn bracketed_line(input: &str, shift: i32, flats: bool) -> Option<String> {
     changed.then_some(output)
 }
 
+const MEASURE_MARKERS: [&str; 5] = [":|:", "||", "|:", ":|", "|"];
+
+fn measure_marker_prefix(text: &str) -> Option<&'static str> {
+    MEASURE_MARKERS.into_iter().find(|marker| text.starts_with(marker))
+}
+
 fn is_measure_marker(token: &str) -> bool {
-    matches!(token, "|" | "||" | "|:" | ":|" | ":|:")
+    MEASURE_MARKERS.contains(&token)
+}
+
+// Recognize both spaced and compact barlines without interpreting mixed lyrics.
+fn chord_line_tokens(input: &str) -> Option<Vec<&str>> {
+    let mut tokens = Vec::new();
+    for word in input.split_whitespace() {
+        let mut remaining = word;
+        while !remaining.is_empty() {
+            let end = if let Some(marker) = measure_marker_prefix(remaining) {
+                marker.len()
+            } else {
+                let end = remaining.char_indices().skip(1)
+                    .find(|(idx, _)| measure_marker_prefix(&remaining[*idx..]).is_some())
+                    .map_or(remaining.len(), |(idx, _)| idx);
+                chord(&remaining[..end], 0, false)?;
+                end
+            };
+            tokens.push(&remaining[..end]);
+            remaining = &remaining[end..];
+        }
+    }
+    (!tokens.is_empty()).then_some(tokens)
 }
 
 fn line(input: &str, shift: i32, flats: bool) -> String {
     if let Some(transposed) = bracketed_line(input, shift, flats) {
         return transposed;
     }
-    let tokens: Vec<&str> = input.split_whitespace().collect();
-    if tokens.is_empty() || tokens.iter().any(|t| !is_measure_marker(t) && chord(t, shift, flats).is_none()) {
+    let Some(tokens) = chord_line_tokens(input) else {
         return input.to_owned();
-    }
+    };
     // Keep chord starting columns when there is enough whitespace; never join chords.
     let mut output = String::new();
     let mut input_offset = 0;
@@ -94,9 +121,10 @@ fn line(input: &str, shift: i32, flats: bool) -> String {
     let mut output_column = 0;
     for token in tokens {
         let start = input_offset + input[input_offset..].find(token).unwrap();
-        input_column += input[input_offset..start].chars().count();
+        let original_gap = input[input_offset..start].chars().count();
+        input_column += original_gap;
         let needed = input_column.saturating_sub(output_column);
-        let padding = if output.is_empty() { needed } else { needed.max(1) };
+        let padding = if original_gap == 0 { 0 } else if output.is_empty() { needed } else { needed.max(1) };
         let rendered = chord(token, shift, flats).unwrap_or_else(|| token.to_owned());
         output.push_str(&" ".repeat(padding));
         output.push_str(&rendered);

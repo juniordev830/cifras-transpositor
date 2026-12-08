@@ -25,7 +25,10 @@ printf '[Am]Cantarei [G/B]com alegria\n' | cargo run --offline -- 2
 cargo test --offline
 ```
 
-Em linhas de cifras, barras e repetições separadas por espaços (`|`, `||`, `|:`, `:|` e `:|:`) são preservadas. Elas não contam como acordes no relatório.
+Em linhas de cifras, barras e repetições (`|`, `||`, `|:`, `:|` e `:|:`) são
+preservadas, com ou sem espaço junto aos acordes. Por exemplo, subir dois
+semitons transforma `|:C G/B|Am F:|` em `|:D A/C#|Bm G:|`. Os marcadores não
+contam como acordes no relatório. Veja os [critérios](docs/specs/barras-compactas.md).
 
 A extensão `6/9` é preservada na cifra; por exemplo, ao subir dois semitons, `C6/9/E` vira `D6/9/F#`. A última barra é a que indica o baixo.
 
