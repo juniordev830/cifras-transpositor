@@ -51,3 +51,29 @@ fn report_counts_compact_measures_without_counting_lyric_words_or_bars() {
     assert!(report.contains("Ocorrências de acordes: 3"), "{report}");
     assert!(report.contains("Acordes distintos: 3"), "{report}");
 }
+
+#[test]
+fn transposes_extended_suspensions_without_leaving_the_rest_of_the_measure_behind() {
+    let input = "|:C7sus4/G G9sus2/B|Am F:|\r\n[C11sus][F13sus4][C7sus7][C7sus4teste]\r\n";
+    let expected = "|:D7sus4/A A9sus2/C#|Bm G:|\r\n[D11sus][G13sus4][C7sus7][C7sus4teste]\r\n";
+    for format in ["--formato=texto", "--formato=chordpro"] {
+        let out = transpose(input, format);
+        assert!(out.status.success(), "{:?}", out.stderr);
+        assert_eq!(String::from_utf8(out.stdout).unwrap(), expected);
+    }
+    let html = transpose(input, "--formato=html");
+    assert!(html.status.success(), "{:?}", html.stderr);
+    let html = String::from_utf8(html.stdout).unwrap();
+    assert!(html.contains("|:D7sus4/A A9sus2/C#|Bm G:|"), "{html}");
+    assert!(html.contains("[C7sus4teste]"), "{html}");
+}
+
+#[test]
+fn report_counts_extended_suspensions_as_suspended_quality() {
+    let out = transpose("|:C7sus4/G G9sus2/B|Am F:|\n", "--formato=relatorio");
+    assert!(out.status.success(), "{:?}", out.stderr);
+    let report = String::from_utf8(out.stdout).unwrap();
+    assert!(report.contains("Ocorrências de acordes: 4"), "{report}");
+    assert!(report.contains("suspenso: 2"), "{report}");
+    assert!(report.contains("D7sus4/A"), "{report}");
+}

@@ -51,6 +51,12 @@ pub fn pitch(input: &str) -> Option<(u8, usize)> {
     Some(((root + alteration).rem_euclid(12) as u8, len))
 }
 
+pub fn extended_suspension(suffix: &str) -> Option<&str> {
+    ["7", "9", "11", "13"].into_iter()
+        .filter_map(|extension| suffix.strip_prefix(extension))
+        .find(|rest| matches!(*rest, "sus" | "sus2" | "sus4"))
+}
+
 pub fn parse_chord(value: &str) -> Option<ChordSymbol> {
     // Reuse the existing grammar; this avoids interpreting lyric words as chords.
     crate::chord(value, 0, false)?;
@@ -66,7 +72,7 @@ pub fn parse_chord(value: &str) -> Option<ChordSymbol> {
         Quality::Diminished
     } else if suffix.starts_with("aug") || suffix.starts_with('+') {
         Quality::Augmented
-    } else if suffix.starts_with("sus") {
+    } else if suffix.starts_with("sus") || extended_suspension(&suffix).is_some() {
         Quality::Suspended
     } else if suffix == "5" {
         Quality::Power
@@ -90,7 +96,7 @@ pub fn chord_pitches(chord: &ChordSymbol) -> Vec<u8> {
         Quality::Diminished => &[0, 3, 6],
         Quality::Augmented => &[0, 4, 8],
         Quality::Suspended => {
-            if chord.suffix.starts_with("sus2") { &[0, 2, 7] }
+            if chord.suffix.starts_with("sus2") || extended_suspension(&chord.suffix) == Some("sus2") { &[0, 2, 7] }
             else { &[0, 5, 7] }
         }
         Quality::Power => &[0, 7],
@@ -290,6 +296,12 @@ pub fn analyze_progression(tokens: &[String], key: Option<&str>) -> String {
 mod tests {
     use super::*;
     fn c(value: &str) -> ChordSymbol { parse_chord(value).unwrap() }
+
+    #[test] fn extended_suspensions_keep_their_second_or_fourth() {
+        assert_eq!(chord_pitches(&c("C7sus2")), vec![0, 2, 7]);
+        assert_eq!(chord_pitches(&c("C13sus4")), vec![0, 5, 7]);
+        assert!(parse_chord("C7sus4teste").is_none());
+    }
 
     #[test] fn all_twelve_notes_have_unique_pitch() {
         for (index, note) in SHARPS.iter().enumerate() {
