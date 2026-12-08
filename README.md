@@ -32,6 +32,11 @@ contam como acordes no relatório. Veja os [critérios](docs/specs/barras-compac
 
 A extensão `6/9` é preservada na cifra; por exemplo, ao subir dois semitons, `C6/9/E` vira `D6/9/F#`. A última barra é a que indica o baixo.
 
+Cifras suspensas também aceitam `7`, `9`, `11` ou `13` antes de
+`sus`, `sus2` ou `sus4`. Por exemplo, `C7sus4/G` sobe dois
+semitons para `D7sus4/A` e aparece como suspenso no relatório.
+Veja os [critérios](docs/specs/suspensoes-com-extensao.md).
+
 A entrada (arquivo ou stdin) deve estar em UTF-8 e ter até 2 MiB (2.097.152 bytes). Acima desse limite, o comando termina com erro sem produzir saída parcial.
 
 O resultado vai para a saída padrão. Para salvar, redirecione para **outro arquivo**, evitando substituir a entrada.
