@@ -37,6 +37,10 @@ Cifras suspensas também aceitam `7`, `9`, `11` ou `13` antes de
 semitons para `D7sus4/A` e aparece como suspenso no relatório.
 Veja os [critérios](docs/specs/suspensoes-com-extensao.md).
 
+A grafia de sétima maior com `7M` também é reconhecida em cifras maiores
+e menores: ao subir dois semitons, `C7M/E` vira `D7M/F#` e `Am7M` vira `Bm7M`.
+A grafia original é mantida na transposição e no relatório.
+
 A entrada (arquivo ou stdin) deve estar em UTF-8 e ter até 2 MiB (2.097.152 bytes). Acima desse limite, o comando termina com erro sem produzir saída parcial.
 
 O resultado vai para a saída padrão. Para salvar, redirecione para **outro arquivo**, evitando substituir a entrada.
