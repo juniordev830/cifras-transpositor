@@ -83,7 +83,9 @@ cargo test --offline
 
 Diretivas reconhecidas: title/t, subtitle/st, artist/a, key/k, capo,
 comment/c, start_of_chorus/soc, end_of_chorus/eoc, start_of_verse/sov e
-end_of_verse/eov. Diretivas desconhecidas permanecem intactas em ChordPro.
+end_of_verse/eov. Diretivas desconhecidas que ocupam toda a linha
+permanecem intactas em ChordPro, mesmo se o valor tiver colchetes, e não
+contam como acordes no relatório.
 A validação avisa sobre tom inválido, capo fora de 0 a 12, títulos duplicados
 e seções sem fechamento.
 

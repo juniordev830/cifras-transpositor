@@ -41,6 +41,7 @@ impl DirectiveKind {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Line {
     Directive { kind: DirectiveKind, value: String, ending: String },
+    UnrecognizedDirective { text: String, ending: String },
     Lyrics { segments: Vec<Segment>, ending: String },
     Plain { text: String, ending: String },
 }
@@ -49,6 +50,7 @@ impl Line {
     fn ending(&self) -> &str {
         match self {
             Self::Directive { ending, .. } |
+            Self::UnrecognizedDirective { ending, .. } |
             Self::Lyrics { ending, .. } |
             Self::Plain { ending, .. } => ending,
         }
@@ -135,6 +137,9 @@ impl Song {
             let ending = ending.to_owned();
             if let Some((kind, value)) = parse_directive(body) {
                 lines.push(Line::Directive { kind, value, ending });
+            } else if body.starts_with('{') && body.ends_with('}') {
+                // Keep unsupported whole-line directives opaque, including bracketed values.
+                lines.push(Line::UnrecognizedDirective { text: body.to_owned(), ending });
             } else if let Some(segments) = parse_segments(body) {
                 lines.push(Line::Lyrics { segments, ending });
             } else {
@@ -152,6 +157,7 @@ impl Song {
                 } else { value.clone() };
                 Line::Directive { kind: kind.clone(), value, ending: ending.clone() }
             }
+            Line::UnrecognizedDirective { .. } => line.clone(),
             Line::Lyrics { segments, ending } => {
                 let segments = segments.iter().map(|segment| match segment {
                     Segment::Text(text) => Segment::Text(text.clone()),
@@ -192,6 +198,7 @@ impl Song {
                         }
                     }
                 }
+                Line::UnrecognizedDirective { text, .. } |
                 Line::Plain { text, .. } => output.push_str(text),
             }
             output.push_str(line.ending());
@@ -234,7 +241,7 @@ impl Song {
                             .map(str::to_owned));
                     }
                 }
-                Line::Directive { .. } => {}
+                Line::Directive { .. } | Line::UnrecognizedDirective { .. } => {}
             }
         }
         chords
@@ -391,6 +398,7 @@ impl Song {
                     }
                     output.push_str("</div>\n");
                 }
+                Line::UnrecognizedDirective { text, .. } |
                 Line::Plain { text, .. } => {
                     output.push_str("<div class=\"line\">");
                     output.push_str(&escape_html(text));
