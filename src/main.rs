@@ -140,8 +140,8 @@ fn line(input: &str, shift: i32, flats: bool) -> String {
 
 fn transpose(text: &str, shift: i32, flats: bool) -> String {
     text.split_inclusive('\n').map(|part| {
-        let ending = if part.ends_with("\r\n") { "\r\n" } else if part.ends_with('\n') { "\n" } else { "" };
-        format!("{}{}", line(part.trim_end_matches(['\r','\n']), shift, flats), ending)
+        let (body, ending) = songbook::split_ending(part);
+        format!("{}{}", line(body, shift, flats), ending)
     }).collect()
 }
 
