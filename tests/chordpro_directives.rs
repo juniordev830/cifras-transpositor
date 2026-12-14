@@ -38,3 +38,11 @@ fn html_keeps_unknown_metadata_escaped_and_out_of_chord_markup() {
     assert_eq!(html.matches("class=\"chord\"").count(), 1, "{html}");
     assert!(html.contains("aria-label=\"Acorde D\""), "{html}");
 }
+
+#[test]
+fn plain_text_does_not_strip_carriage_returns_outside_the_line_ending() {
+    let input = "[C]Verso\r\r\n[C]Outro\n[Am]Fim\r";
+    let output = transpose(input, &["2", "-"]);
+    assert!(output.status.success(), "{:?}", output.stderr);
+    assert_eq!(output.stdout, b"[D]Verso\r\r\n[D]Outro\n[Bm]Fim\r");
+}

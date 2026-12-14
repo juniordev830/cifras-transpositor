@@ -43,6 +43,10 @@ A grafia original é mantida na transposição e no relatório.
 
 A entrada (arquivo ou stdin) deve estar em UTF-8 e ter até 2 MiB (2.097.152 bytes). Acima desse limite, o comando termina com erro sem produzir saída parcial.
 
+No formato texto, as quebras de linha LF e CRLF podem coexistir no mesmo
+arquivo e são preservadas. Um retorno de carro fora da quebra CRLF também
+é mantido, inclusive no fim de um trecho sem quebra de linha.
+
 O resultado vai para a saída padrão. Para salvar, redirecione para **outro arquivo**, evitando substituir a entrada.
 
 ## Estrutura e validação

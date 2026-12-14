@@ -62,7 +62,7 @@ pub struct Song {
     pub lines: Vec<Line>,
 }
 
-fn split_ending(line: &str) -> (&str, &str) {
+pub(crate) fn split_ending(line: &str) -> (&str, &str) {
     if let Some(stripped) = line.strip_suffix("\r\n") {
         (stripped, "\r\n")
     } else if let Some(stripped) = line.strip_suffix('\n') {
