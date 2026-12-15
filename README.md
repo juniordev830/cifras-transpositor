@@ -112,6 +112,22 @@ também o baixo. O relatório reconhece esses símbolos como acordes menores.
 
 O relatório musical (`--formato=relatorio`) apresenta agora **Sequência simplificada**, removendo apenas as repetições consecutivas de um mesmo acorde. A sequência original e a saída da transposição permanecem intactas; cifras com baixo invertido, como `C` e `C/E`, continuam distintas. A representação normaliza notas enarmônicas no relatório, e os testes verificam repetições, inversões e notas com bemóis. É uma visão auxiliar para ensaio e arranjo, não uma análise automática do ritmo.
 
+## Validar ChordPro sem transpor
+
+Em um clone limpo, use Cargo para rodar a validação sem instalar o binário
+globalmente. Este exemplo fictício tem metadados e seções válidos:
+
+```sh
+printf '{title: Ensaio}\n{key: Am}\n{soc}\n[Am]Luz\n{eoc}\n' |
+  cargo run --quiet --offline -- --validar -
+```
+
+A validação bem-sucedida imprime `Cifra válida.`, termina com código 0 e não imprime a letra ou o
+resultado da transposição. Para validar seu arquivo local, troque o `-`
+por um caminho, por exemplo `cargo run --quiet --offline -- --validar minha-cifra.cho`.
+Metadados inválidos e seções sem fechamento produzem diagnóstico no stderr
+e código 2. A validação não verifica teoria musical.
+
 ## Roteiro de qualidade
 
 Consulte o [guia de validação e manutenção](docs/GUIA_DE_VALIDACAO.md) para reproduzir testes, entender as limitações e revisar mudanças com segurança.
@@ -121,8 +137,3 @@ Consulte o [guia de validação e manutenção](docs/GUIA_DE_VALIDACAO.md) para 
 Como manter a extensão e o baixo de um acorde durante uma mudança de tom? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
-
-Use `cifras-transpositor --validar ARQUIVO` (ou `--validar -` em um pipe)
-para conferir estrutura e metadados ChordPro, como tom, capotraste e abertura
-e fechamento de seções. O comando não transpõe nem imprime a letra. Falhas
-saem no stderr com código 2. A validação não verifica teoria musical.
