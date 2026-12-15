@@ -117,6 +117,11 @@ fn chord_line_tokens(input: &str) -> Option<Vec<&str>> {
 }
 
 fn line(input: &str, shift: i32, flats: bool) -> String {
+    // Whole-line ChordPro metadata can contain bracketed text, not chords.
+    let trimmed = input.trim();
+    if trimmed.starts_with('{') && trimmed.ends_with('}') {
+        return input.to_owned();
+    }
     if let Some(transposed) = bracketed_line(input, shift, flats) {
         return transposed;
     }
@@ -289,5 +294,14 @@ mod tests {
             "Acordes [D] e [???] e texto\n"
         );
     }
+    #[test]
+    fn plain_text_preserves_chordpro_directives_with_brackets() {
+        let input = "{title: Estudo [C]}\r\n  {custom: [F]}  \r\n[C]Verso";
+        assert_eq!(
+            transpose(input, 2, false),
+            "{title: Estudo [C]}\r\n  {custom: [F]}  \r\n[D]Verso"
+        );
+    }
+
     #[test] fn reject_ambiguous_words() { assert!(chord("Deus",2,false).is_none()); assert_eq!(transpose("Canta ao Senhor",2,false),"Canta ao Senhor"); }
 }
