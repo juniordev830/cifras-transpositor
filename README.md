@@ -103,6 +103,11 @@ de caracteres especiais à letra e aos metadados, sem executar scripts.
 somente em stdout. Redirecione para um arquivo de saída diferente da entrada.
 O modo padrão continua aceitando as mesmas opções da primeira versão.
 
+A transposição reconhece acordes menores com notas adicionadas escritas como
+`madd` ou `minadd` (seguidos de 2, 4, 6, 9, 11 ou 13). Por exemplo,
+`Cmadd9/Eb` sobe dois semitons para `Dmadd9/F`: preserva a extensão e transpõe
+também o baixo. O relatório reconhece esses símbolos como acordes menores.
+
 ## Sequência harmônica simplificada
 
 O relatório musical (`--formato=relatorio`) apresenta agora **Sequência simplificada**, removendo apenas as repetições consecutivas de um mesmo acorde. A sequência original e a saída da transposição permanecem intactas; cifras com baixo invertido, como `C` e `C/E`, continuam distintas. A representação normaliza notas enarmônicas no relatório, e os testes verificam repetições, inversões e notas com bemóis. É uma visão auxiliar para ensaio e arranjo, não uma análise automática do ritmo.

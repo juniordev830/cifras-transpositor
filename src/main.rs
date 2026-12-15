@@ -37,7 +37,14 @@ fn chord(token: &str, shift: i32, flats: bool) -> Option<String> {
     }
     // Keep the alternate major-seventh spelling without accepting trailing text.
     let major_seventh = matches!(suffix, "7M" | "m7M" | "min7M");
-    if !major_seventh && suffix != "6/9" && music::extended_suspension(suffix).is_none() && !rest.chars().all(|c| c.is_ascii_digit() || "#b♯♭()+-".contains(c)) { return None; }
+    let minor_added = suffix.strip_prefix("madd").or_else(|| suffix.strip_prefix("minadd"))
+        .is_some_and(|interval| matches!(interval, "2" | "4" | "6" | "9" | "11" | "13"));
+    if !major_seventh && !minor_added && suffix != "6/9"
+        && music::extended_suspension(suffix).is_none()
+        && !rest.chars().all(|c| c.is_ascii_digit() || "#b♯♭()+-".contains(c))
+    {
+        return None;
+    }
     let bass = match bass {
         Some(b) => { let (transposed, n) = note(b, shift, flats)?; if n != b.len() { return None; } format!("/{transposed}") },
         None => String::new()
