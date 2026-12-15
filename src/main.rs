@@ -180,7 +180,23 @@ fn read_input(reader: impl Read) -> io::Result<String> {
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
-        println!("Uso: cifras-transpositor SEMITONS [ARQUIVO|-] [--bemol] [--formato=texto|chordpro|html|relatorio]\nSem arquivo, lê stdin. Aceita até 2 MiB em UTF-8. Reconhece linhas de cifras e acordes [C] embutidos na letra.\nFormatos adicionais: ChordPro, HTML escapado e relatório de análise musical.");
+        println!("Uso: cifras-transpositor SEMITONS [ARQUIVO|-] [--bemol] [--formato=texto|chordpro|html|relatorio]\nSem arquivo, lê stdin. Aceita até 2 MiB em UTF-8. Reconhece linhas de cifras e acordes [C] embutidos na letra.\nFormatos adicionais: ChordPro, HTML escapado e relatório de análise musical.\nUse --validar [ARQUIVO|-] para conferir metadados e estrutura ChordPro.");
+        return Ok(());
+    }
+    if args[0] == "--validar" {
+        if args.len() > 2 || args.get(1).is_some_and(|path| path.starts_with("--")) {
+            return Err("Uso: --validar [ARQUIVO|-]".into());
+        }
+        let input = match args.get(1) {
+            Some(path) if path != "-" => read_input(File::open(path)?)?,
+            _ => read_input(io::stdin().lock())?,
+        };
+        let song = songbook::Song::parse(input.strip_prefix('\u{feff}').unwrap_or(&input));
+        let warnings = song.validate();
+        if !warnings.is_empty() {
+            return Err(warnings.join("\n").into());
+        }
+        println!("Cifra válida.");
         return Ok(());
     }
     let shift: i32 = args[0].parse().map_err(|_| "SEMITONS deve ser inteiro")?;
