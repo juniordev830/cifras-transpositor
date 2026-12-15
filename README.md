@@ -121,3 +121,8 @@ Consulte o [guia de validação e manutenção](docs/GUIA_DE_VALIDACAO.md) para 
 Como manter a extensão e o baixo de um acorde durante uma mudança de tom? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+Use `cifras-transpositor --validar ARQUIVO` (ou `--validar -` em um pipe)
+para conferir estrutura e metadados ChordPro, como tom, capotraste e abertura
+e fechamento de seções. O comando não transpõe nem imprime a letra. Falhas
+saem no stderr com código 2. A validação não verifica teoria musical.
