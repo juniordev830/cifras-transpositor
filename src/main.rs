@@ -205,6 +205,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     let shift: i32 = args[0].parse().map_err(|_| "SEMITONS deve ser inteiro")?;
+    if let Some(option) = args[1..].iter().find(|arg| {
+        arg.starts_with("--") && arg.as_str() != "--bemol" && !arg.starts_with("--formato=")
+    }) {
+        return Err(format!("Opção desconhecida: {option}. Consulte --help; para arquivos iniciados por --, use ./ARQUIVO.").into());
+    }
     let flats = args.iter().any(|a| a == "--bemol");
     let mut formats = args[1..].iter().filter_map(|arg| arg.strip_prefix("--formato="));
     let format = formats.next().unwrap_or("texto");

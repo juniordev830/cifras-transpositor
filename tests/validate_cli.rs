@@ -30,3 +30,16 @@ fn validates_only_one_source_without_transposition_flags() {
         assert!(String::from_utf8(result.stderr).unwrap().contains("--validar"));
     }
 }
+
+#[test]
+fn rejects_unknown_transposition_options_before_reading_a_file() {
+    for args in [&["2", "--bemoll"][..], &["2", "ausente.txt", "--formato"][..]] {
+        let result = Command::new(env!("CARGO_BIN_EXE_cifras-transpositor"))
+            .args(args).output().unwrap();
+        assert_eq!(result.status.code(), Some(2));
+        assert!(result.stdout.is_empty());
+        let error = String::from_utf8(result.stderr).unwrap();
+        assert!(error.contains(&format!("Opção desconhecida: {}", args[args.len() - 1])));
+        assert!(error.contains("--help"));
+    }
+}
