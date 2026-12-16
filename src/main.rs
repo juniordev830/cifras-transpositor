@@ -13,12 +13,16 @@ fn note(input: &str, shift: i32, flats: bool) -> Option<(String, usize)> {
 
 // The slash in the 6/9 extension is not an inversion separator.
 fn chord_parts(tail: &str) -> Option<(&str, Option<&str>)> {
-    if tail == "6/9" {
-        return Some(("6/9", None));
+    for extension in ["6/9", "m6/9", "min6/9"] {
+        if let Some(rest) = tail.strip_prefix(extension) {
+            if rest.is_empty() { return Some((extension, None)); }
+            if let Some(bass) = rest.strip_prefix('/') {
+                if !bass.contains('/') { return Some((extension, Some(bass))); }
+                return None;
+            }
+        }
     }
-    let (suffix, bass) = if let Some(bass) = tail.strip_prefix("6/9/") {
-        ("6/9", Some(bass))
-    } else if let Some((suffix, bass)) = tail.split_once('/') {
+    let (suffix, bass) = if let Some((suffix, bass)) = tail.split_once('/') {
         (suffix, Some(bass))
     } else {
         (tail, None)
@@ -39,7 +43,7 @@ fn chord(token: &str, shift: i32, flats: bool) -> Option<String> {
     let major_seventh = matches!(suffix, "7M" | "m7M" | "min7M");
     let minor_added = suffix.strip_prefix("madd").or_else(|| suffix.strip_prefix("minadd"))
         .is_some_and(|interval| matches!(interval, "2" | "4" | "6" | "9" | "11" | "13"));
-    if !major_seventh && !minor_added && suffix != "6/9"
+    if !major_seventh && !minor_added && !matches!(suffix, "6/9" | "m6/9" | "min6/9")
         && music::extended_suspension(suffix).is_none()
         && !rest.chars().all(|c| c.is_ascii_digit() || "#b♯♭()+-".contains(c))
     {
