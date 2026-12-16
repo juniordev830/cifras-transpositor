@@ -30,7 +30,7 @@ preservadas, com ou sem espaço junto aos acordes. Por exemplo, subir dois
 semitons transforma `|:C G/B|Am F:|` em `|:D A/C#|Bm G:|`. Os marcadores não
 contam como acordes no relatório. Veja os [critérios](docs/specs/barras-compactas.md).
 
-A extensão `6/9` é preservada na cifra; por exemplo, ao subir dois semitons, `C6/9/E` vira `D6/9/F#`. A última barra é a que indica o baixo.
+A extensão `6/9` é preservada na cifra; por exemplo, ao subir dois semitons, `C6/9/E` vira `D6/9/F#`. O mesmo vale para as formas menores `m6/9` e `min6/9`: `Am6/9/E` sobe para `Bm6/9/F#`. Quando há uma segunda barra, ela indica o baixo.
 
 Cifras suspensas também aceitam `7`, `9`, `11` ou `13` antes de
 `sus`, `sus2` ou `sus4`. Por exemplo, `C7sus4/G` sobe dois

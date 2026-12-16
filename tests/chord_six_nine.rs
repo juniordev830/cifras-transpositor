@@ -31,3 +31,18 @@ fn chordpro_and_report_accept_six_nine() {
     assert!(report.contains("Ocorrências de acordes: 2"), "{report}");
     assert!(report.contains("D6/9"), "{report}");
 }
+
+#[test]
+fn minor_six_nine_preserves_quality_and_transposes_real_bass() {
+    let music = "[Am6/9/E]Verso [Cmin6/9]fim [Am6/99] [Am6/9/E/B]\n";
+    for arguments in [&["2", "-"][..], &["2", "-", "--formato=chordpro"]] {
+        let out = transpose(music, arguments);
+        assert!(out.status.success(), "{:?}", out.stderr);
+        assert_eq!(out.stdout, b"[Bm6/9/F#]Verso [Dmin6/9]fim [Am6/99] [Am6/9/E/B]\n");
+    }
+    let report = transpose("{key: Am}\n[Am6/9/E]Verso\n", &["0", "-", "--formato=relatorio"]);
+    assert!(report.status.success(), "{:?}", report.stderr);
+    let report = String::from_utf8(report.stdout).unwrap();
+    assert!(report.contains("Ocorrências de acordes: 1"), "{report}");
+    assert!(report.contains("Am6/9/E"), "{report}");
+}
