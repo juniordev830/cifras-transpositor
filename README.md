@@ -47,6 +47,8 @@ No formato texto, as quebras de linha LF e CRLF podem coexistir no mesmo
 arquivo e são preservadas. Um retorno de carro fora da quebra CRLF também
 é mantido, inclusive no fim de um trecho sem quebra de linha.
 
+Opções desconhecidas são rejeitadas antes de ler a cifra. Para um arquivo cujo nome começa com `--`, informe o caminho como `./--nome.txt`.
+
 O resultado vai para a saída padrão. Para salvar, redirecione para **outro arquivo**, evitando substituir a entrada.
 
 ## Estrutura e validação
