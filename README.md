@@ -4,6 +4,32 @@
 
 CLI em **Rust** para mudar o tom de linhas de cifras, incluindo acidentes, extensões e baixo invertido. Exemplo: `C#m7/G#` transposto dois semitons abaixo resulta em `Bm7/F#`.
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+A CLI aceita arquivo ou entrada padrão. O modo texto preserva a disposição da música; os demais formatos usam o modelo de canção.
+
+```mermaid
+flowchart TD
+  subgraph APP["Componentes do projeto"]
+    CLI("Entrada, opções e saída padrão<br/>src/main.rs")
+    T("Transposição no texto original<br/>src/main.rs")
+    S("Modelo, validação e exportação<br/>src/songbook.rs")
+    M("Notas, acordes e semitons<br/>src/music.rs")
+    CLI -->|"mantém o formato do texto"| T
+    CLI -->|"valida ou formata como ChordPro, HTML ou relatório"| S
+    T -->|"interpreta e transpõe acordes"| M
+    S -->|"interpreta acordes e tonalidade"| M
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  class CLI,T,S,M card;
+  style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+  linkStyle default stroke:#796394;
+```
+
+Código: [`src/main.rs`](src/main.rs) · [`src/songbook.rs`](src/songbook.rs) · [`src/music.rs`](src/music.rs).
+
 ## Primeira versão
 
 - Transposição positiva e negativa, com nomes em sustenidos ou bemóis.
