@@ -25,7 +25,6 @@ flowchart TD
   classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
   class CLI,T,S,M card;
   style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
-  linkStyle default stroke:#796394;
 ```
 
 Código: [`src/main.rs`](src/main.rs) · [`src/songbook.rs`](src/songbook.rs) · [`src/music.rs`](src/music.rs).
