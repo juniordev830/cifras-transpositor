@@ -64,7 +64,10 @@ Veja os [critérios](docs/specs/suspensoes-com-extensao.md).
 
 A grafia de sétima maior com `7M` também é reconhecida em cifras maiores
 e menores: ao subir dois semitons, `C7M/E` vira `D7M/F#` e `Am7M` vira `Bm7M`.
-A grafia original é mantida na transposição e no relatório.
+A grafia original é mantida na transposição e no relatório. Para a tríade
+menor com sétima maior, também são aceitas as grafias `Cm(maj7)` e `CmMaj7`,
+inclusive com baixo invertido: `Cm(maj7)/Eb` sobe dois semitons para
+`Dm(maj7)/F`.
 
 A entrada (arquivo ou stdin) deve estar em UTF-8 e ter até 2 MiB (2.097.152 bytes). Acima desse limite, o comando termina com erro sem produzir saída parcial.
 
