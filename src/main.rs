@@ -39,8 +39,8 @@ fn chord(token: &str, shift: i32, flats: bool) -> Option<String> {
     if let Some(s) = ["maj", "min", "dim", "aug", "sus", "add", "m", "°", "ø"].iter().find(|s| rest.starts_with(**s)) {
         rest = &rest[s.len()..];
     }
-    // Keep the alternate major-seventh spelling without accepting trailing text.
-    let major_seventh = matches!(suffix, "7M" | "m7M" | "min7M");
+    // Keep explicit major-seventh spellings without accepting trailing text.
+    let major_seventh = matches!(suffix, "7M" | "m7M" | "min7M" | "m(maj7)" | "mMaj7");
     let minor_added = suffix.strip_prefix("madd").or_else(|| suffix.strip_prefix("minadd"))
         .is_some_and(|interval| matches!(interval, "2" | "4" | "6" | "9" | "11" | "13"));
     if !major_seventh && !minor_added && !matches!(suffix, "6/9" | "m6/9" | "min6/9")
