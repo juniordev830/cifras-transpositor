@@ -43,3 +43,32 @@ fn rejects_unknown_transposition_options_before_reading_a_file() {
         assert!(error.contains("--help"));
     }
 }
+
+#[test]
+fn invalid_key_diagnostic_does_not_echo_private_metadata() {
+    let bad = validate(&[], "{key: RASCUNHO_PRIVADO}\n[C]Texto fictício\n");
+    assert_eq!(bad.status.code(), Some(2));
+    assert!(bad.stdout.is_empty());
+    let error = String::from_utf8(bad.stderr).unwrap();
+    assert!(error.contains("Linha 1: tom inválido"), "{error}");
+    assert!(!error.contains("RASCUNHO_PRIVADO") && !error.contains("Texto fictício"));
+}
+
+#[test]
+fn validates_file_without_echoing_multiple_invalid_metadata_or_changing_bytes() {
+    let dir = std::env::temp_dir().join(format!("cifras-validacao-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let file = dir.join("sintetico.cho");
+    let content = "{title: TITULO_PRIVADO}\r\n{key: TOM_PRIVADO}\r\n{capo: CAPO_PRIVADO}\r\n[C]LETRA_PRIVADA\r\n";
+    std::fs::write(&file, content).unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_cifras-transpositor"))
+        .arg("--validar").arg(&file).output().unwrap();
+    let after = std::fs::read(&file).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+    assert_eq!(result.status.code(), Some(2));
+    assert!(result.stdout.is_empty());
+    let stderr = String::from_utf8(result.stderr).unwrap();
+    assert!(stderr.contains("Linha 2: tom inválido") && stderr.contains("Linha 3: capotraste"));
+    assert!(!stderr.contains("PRIVADO"), "{stderr}");
+    assert_eq!(after, content.as_bytes());
+}

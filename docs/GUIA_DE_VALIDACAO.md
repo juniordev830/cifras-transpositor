@@ -2,11 +2,11 @@
 
 ## Estado implementado
 
-CLI Rust que transpõe cifras A–G com acidentes simples; não processa tablaturas completas.
+CLI Rust que transpõe cifras A–G com acidentes simples e baixos invertidos; também interpreta ChordPro, valida metadados e emite HTML e relatório harmônico heurístico. Não processa tablaturas completas.
 
 ## Estrutura relevante
 
-`src/main.rs`, `examples/cancao.txt`, `Cargo.toml` e `ARQUITETURA.md`.
+`src/main.rs` (CLI e transposição), `src/songbook.rs` (ChordPro e formatos), `src/music.rs` (análise), `tests/` (regressões da CLI), `examples/cancao.txt`, `Cargo.toml` e `ARQUITETURA.md`.
 
 ## Como reproduzir verificações
 
@@ -20,7 +20,7 @@ Verificar equivalência enarmônica, acordes com baixo, entradas inválidas, lin
 
 ## Próximos limites a resolver
 
-Para publicar como ferramenta musical mais ampla, separar parser e formatação, documentar gramática reconhecida e adicionar testes de regressão de cifras autorais.
+O parser de cifras, o modelo ChordPro e a análise já têm responsabilidades separadas. A gramática permanece limitada aos símbolos descritos no README; valide casos musicais adicionais antes de ampliar as afirmações de compatibilidade. Interface gráfica, tablaturas e testes de uso com músicos são possíveis evoluções.
 
 ## Revisão de contribuição
 
