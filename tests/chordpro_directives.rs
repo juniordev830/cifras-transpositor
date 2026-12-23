@@ -46,3 +46,27 @@ fn plain_text_does_not_strip_carriage_returns_outside_the_line_ending() {
     assert!(output.status.success(), "{:?}", output.stderr);
     assert_eq!(output.stdout, b"[D]Verso\r\r\n[D]Outro\n[Bm]Fim\r");
 }
+
+#[test]
+fn indented_directives_are_metadata_not_lyrics_in_all_formats() {
+    let input = "  {custom_label: [C] referência}  \r\n\t{k: C} \r\n[C]Verso\r\n";
+    let chordpro = transpose(input, &["2", "-", "--formato=chordpro"]);
+    assert!(chordpro.status.success());
+    assert_eq!(String::from_utf8(chordpro.stdout).unwrap(),
+        "  {custom_label: [C] referência}  \r\n{key: D}\r\n[D]Verso\r\n");
+    let report = transpose(input, &["2", "-", "--formato=relatorio"]);
+    let report = String::from_utf8(report.stdout).unwrap();
+    assert!(report.contains("Tom: D") && report.contains("Acordes encontrados: 1"), "{report}");
+    let html = String::from_utf8(transpose(input, &["2", "-", "--formato=html"]).stdout).unwrap();
+    assert_eq!(html.matches("class=\"chord\"").count(), 1, "{html}");
+}
+
+#[test]
+fn indented_invalid_key_is_rejected_without_echoing_metadata() {
+    let result = transpose("  {key: DADO_PRIVADO} \n", &["--validar", "-"]);
+    assert_eq!(result.status.code(), Some(2));
+    assert!(result.stdout.is_empty());
+    let stderr = String::from_utf8(result.stderr).unwrap();
+    assert!(stderr.contains("Linha 1: tom inválido"));
+    assert!(!stderr.contains("DADO_PRIVADO"));
+}

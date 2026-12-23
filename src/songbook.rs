@@ -135,9 +135,10 @@ impl Song {
         for raw in input.split_inclusive('\n') {
             let (body, ending) = split_ending(raw);
             let ending = ending.to_owned();
-            if let Some((kind, value)) = parse_directive(body) {
+            let directive = body.trim();
+            if let Some((kind, value)) = parse_directive(directive) {
                 lines.push(Line::Directive { kind, value, ending });
-            } else if body.starts_with('{') && body.ends_with('}') {
+            } else if directive.starts_with('{') && directive.ends_with('}') {
                 // Keep unsupported whole-line directives opaque, including bracketed values.
                 lines.push(Line::UnrecognizedDirective { text: body.to_owned(), ending });
             } else if let Some(segments) = parse_segments(body) {
@@ -270,7 +271,7 @@ impl Song {
                     }
                     DirectiveKind::Key => {
                         if music::parse_key(value).is_none() {
-                            warnings.push(format!("Linha {line_no}: tom inválido: {value}"));
+                            warnings.push(format!("Linha {line_no}: tom inválido"));
                         }
                     }
                     DirectiveKind::Capo => {

@@ -18,13 +18,14 @@ flowchart TD
     S("Modelo, validação e exportação<br/>src/songbook.rs")
     M("Notas, acordes e semitons<br/>src/music.rs")
     CLI -->|"mantém o formato do texto"| T
-    CLI -->|"valida ou formata como ChordPro, HTML ou relatório"| S
+    CLI -->|"valida / exporta"| S
     T -->|"interpreta e transpõe acordes"| M
     S -->|"interpreta acordes e tonalidade"| M
   end
   classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
   class CLI,T,S,M card;
   style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+  linkStyle default stroke:#51466e,stroke-width:2px
 ```
 
 Código: [`src/main.rs`](src/main.rs) · [`src/songbook.rs`](src/songbook.rs) · [`src/music.rs`](src/music.rs).
@@ -81,7 +82,7 @@ O resultado vai para a saída padrão. Para salvar, redirecione para **outro arq
 
 ## Estrutura e validação
 
-`src/main.rs` contém o parser, a transformação pura e o adaptador de CLI. `examples/` traz conteúdo fictício/autoral. O workflow em `.github/workflows/ci.yml` compila, testa e executa o exemplo em Rust 1.85.
+[`src/main.rs`](src/main.rs) contém o parser de cifras, a transformação pura e a CLI; [`src/songbook.rs`](src/songbook.rs) interpreta ChordPro e gera formatos; [`src/music.rs`](src/music.rs) reúne notas, acordes e heurísticas de análise. `examples/` traz conteúdo fictício/autoral. O workflow em `.github/workflows/ci.yml` compila, testa e executa o exemplo em Rust 1.85.
 
 O GitHub Actions usa Rust 1.85.0. Execute `cargo test --offline` também localmente para conferir a mesma suíte.
 
@@ -89,7 +90,7 @@ O GitHub Actions usa Rust 1.85.0. Execute `cargo test --offline` também localme
 
 Esta versão aceita cifras latinas de A a G, acidentes simples e os sufixos descritos no parser. Acordes **entre colchetes** são transpostos dentro de linhas de letra, mantendo palavras e marcações inválidas, como `[Refrão]`, intactas. Em linhas mistas, somente os acordes entre colchetes são transpostos. Ainda não interpreta tablaturas, notação em graus ou cifras embutidas sem colchetes. Uma linha de letra formada somente por nomes de acordes também seria interpretada como cifras. O alinhamento conta caracteres em vez de bytes.
 
-`nom`, `clap`, editor gráfico e importação de formatos são possibilidades futuras, ainda não instaladas. A arquitetura proposta anterior está em `ARQUITETURA.md` e descreve a evolução planejada.
+`nom`, `clap`, editor gráfico e importação de formatos são possibilidades futuras, ainda não instaladas. A [arquitetura implementada](ARQUITETURA.md) distingue as capacidades atuais das propostas.
 
 Licença: ainda não definida.
 
@@ -118,8 +119,10 @@ cargo test --offline
 Diretivas reconhecidas: title/t, subtitle/st, artist/a, key/k, capo,
 comment/c, start_of_chorus/soc, end_of_chorus/eoc, start_of_verse/sov e
 end_of_verse/eov. Diretivas desconhecidas que ocupam toda a linha
-permanecem intactas em ChordPro, mesmo se o valor tiver colchetes, e não
-contam como acordes no relatório.
+permanecem intactas em ChordPro, mesmo se o valor tiver colchetes ou a linha
+estiver indentada, e não contam como acordes no relatório. Diretivas conhecidas
+são reconhecidas mesmo com espaços ou tabulações nas bordas e normalizadas
+no formato ChordPro.
 A validação avisa sobre tom inválido, capo fora de 0 a 12, títulos duplicados
 e seções sem fechamento.
 
@@ -154,7 +157,7 @@ printf '{title: Ensaio}\n{key: Am}\n{soc}\n[Am]Luz\n{eoc}\n' |
 
 A validação bem-sucedida imprime `Cifra válida.`, termina com código 0 e não imprime a letra ou o
 resultado da transposição. Para validar seu arquivo local, troque o `-`
-por um caminho, por exemplo `cargo run --quiet --offline -- --validar minha-cifra.cho`.
+por um caminho, por exemplo `cargo run --quiet --offline -- --validar minha-cifra.cho`. O diagnóstico de tom inválido indica a linha sem repetir o conteúdo do metadado.
 Metadados inválidos e seções sem fechamento produzem diagnóstico no stderr
 e código 2. A validação não verifica teoria musical.
 

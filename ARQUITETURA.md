@@ -1,51 +1,29 @@
-# Arquitetura proposta — Cifras Transpositor
+# Arquitetura implementada — Cifras Transpositor
 
-## Objetivo
-
-Transposição de cifras entre tonalidades preservando o alinhamento.
-
-## Escolha técnica
-
-Análise de cifras e transposição por semitons com preservação da letra e do alinhamento.
-
-Stack proposta: Rust, nom e clap.
-
-## Conceitos de domínio a detalhar
-
-- Cifra
-- Tom
-- Linha
-- Transposição
+## Objetivo e stack
+CLI Rust sem dependências externas, validada no CI com Rust 1.85.0. O manifesto declara 1.70 como versão mínima. Transpõe cifras por semitons, preserva
+letras e disponibiliza texto, ChordPro, HTML estático e relatório musical.
+Não é um editor gráfico ou reprodutor musical.
 
 ## Responsabilidades
 
-| Camada | Responsabilidade |
+| Componente | Responsabilidade |
 | --- | --- |
-| Entrada e interface | Receber dados, mostrar validações e apresentar o resultado |
-| Casos de uso | Coordenar cada operação do escopo inicial |
-| Domínio | Definir regras, invariantes e transformações sem depender da interface |
-| Adaptadores | Isolar arquivos, persistência e serviços externos quando forem adicionados |
+| [src/main.rs](src/main.rs) | Argumentos, leitura UTF-8 limitada, reconhecimento de linhas de cifras, transposição e seleção de formato |
+| [src/songbook.rs](src/songbook.rs) | Diretivas, segmentos de letra/acorde, validação e renderização dos formatos |
+| [src/music.rs](src/music.rs) | Classes de altura, símbolos e heurísticas de tonalidade, graus e capotraste |
+| [tests](tests) | Testes de CLI com stdin e arquivos fictícios |
 
-A estrutura de código será ajustada às convenções de Rust; estas camadas descrevem responsabilidades e não impõem uma quantidade fixa de pastas.
+O [mapa do README](README.md#mapa-de-arquitetura) apresenta o fluxo.
 
-## Entregas por etapas
+## Contratos e limites
+Entrada UTF-8 de até 2 MiB. A CLI não grava na origem; o usuário controla a
+saída do terminal. Diretivas completas desconhecidas são preservadas, acordes
+entre colchetes são transpostos e o restante da letra não é interpretado como
+acorde, salvo linhas inteiramente reconhecíveis como cifras. HTML escapa
+metadados e letras. O relatório é heurístico e não substitui análise musical
+profissional; não há acesso a serviços externos.
 
-1. Escrever um cenário de uso com entrada e resultado esperado.
-2. Implementar a menor operação útil e tratar entrada inválida.
-3. Concluir os demais itens do escopo inicial.
-4. Adicionar persistência ou integração somente onde o fluxo precisar.
-5. Registrar instalação, execução, validação e limitações.
-
-## Escopo funcional
-
-- [ ] Identificar cifras e acidentes
-- [ ] Transpor sem alterar a letra
-- [ ] Preservar alinhamento e exportar texto
-
-## Dados e integrações
-
-Não há serviços externos conectados nem dados reais neste pacote. Exemplos devem ser fictícios. Projetos que consultarem fontes públicas devem registrar a fonte, a data e as condições de uso junto dos dados importados.
-
-## Estado de validação
-
-A especificação foi preparada. Compilação e testes da aplicação ainda não se aplicam porque o código não foi implementado.
+## Validação e evolução
+`cargo test --offline` executa testes do núcleo e da CLI. O CI usa Rust 1.85.0.
+`nom`, `clap` e interface gráfica são opções futuras, não dependências já usadas.
