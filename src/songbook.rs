@@ -259,8 +259,8 @@ impl Song {
     pub fn validate(&self) -> Vec<String> {
         let mut warnings = Vec::new();
         let mut title_count = 0;
-        let mut chorus_open = false;
-        let mut verse_open = false;
+        // Validate the same last-in-first-out structure used by HTML.
+        let mut sections = Vec::new();
         for (index, line) in self.lines.iter().enumerate() {
             let line_no = index + 1;
             if let Line::Directive { kind, value, .. } = line {
@@ -280,29 +280,35 @@ impl Song {
                             _ => warnings.push(format!("Linha {line_no}: capotraste fora de 0..12")),
                         }
                     }
-                    DirectiveKind::StartChorus => {
-                        if chorus_open { warnings.push(format!("Linha {line_no}: refrão já aberto")); }
-                        chorus_open = true;
+                    DirectiveKind::StartChorus | DirectiveKind::StartVerse => {
+                        if sections.contains(kind) {
+                            let label = if *kind == DirectiveKind::StartChorus { "refrão" } else { "verso" };
+                            warnings.push(format!("Linha {line_no}: {label} já aberto"));
+                        } else {
+                            sections.push(kind.clone());
+                        }
                     }
-                    DirectiveKind::EndChorus => {
-                        if !chorus_open { warnings.push(format!("Linha {line_no}: fim de refrão sem início")); }
-                        chorus_open = false;
-                    }
-                    DirectiveKind::StartVerse => {
-                        if verse_open { warnings.push(format!("Linha {line_no}: verso já aberto")); }
-                        verse_open = true;
-                    }
-                    DirectiveKind::EndVerse => {
-                        if !verse_open { warnings.push(format!("Linha {line_no}: fim de verso sem início")); }
-                        verse_open = false;
+                    DirectiveKind::EndChorus | DirectiveKind::EndVerse => {
+                        let (start, label) = if *kind == DirectiveKind::EndChorus {
+                            (DirectiveKind::StartChorus, "refrão")
+                        } else {
+                            (DirectiveKind::StartVerse, "verso")
+                        };
+                        if sections.last() == Some(&start) {
+                            sections.pop();
+                        } else if sections.contains(&start) {
+                            warnings.push(format!("Linha {line_no}: fechamento fora de ordem ({label})"));
+                        } else {
+                            warnings.push(format!("Linha {line_no}: fim de {label} sem início"));
+                        }
                     }
                     _ => {}
                 }
             }
         }
         if title_count > 1 { warnings.push("Mais de um título definido".to_owned()); }
-        if chorus_open { warnings.push("Refrão sem fechamento".to_owned()); }
-        if verse_open { warnings.push("Verso sem fechamento".to_owned()); }
+        if sections.contains(&DirectiveKind::StartChorus) { warnings.push("Refrão sem fechamento".to_owned()); }
+        if sections.contains(&DirectiveKind::StartVerse) { warnings.push("Verso sem fechamento".to_owned()); }
         warnings
     }
 

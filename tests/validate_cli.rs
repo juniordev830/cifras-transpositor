@@ -72,3 +72,24 @@ fn validates_file_without_echoing_multiple_invalid_metadata_or_changing_bytes() 
     assert!(!stderr.contains("PRIVADO"), "{stderr}");
     assert_eq!(after, content.as_bytes());
 }
+
+#[test]
+fn section_validation_rejects_crossing_closures_and_accepts_proper_nesting() {
+    for (text, line) in [
+        ("{soc}\n{sov}\n{eoc}\n{eov}\n", 3),
+        ("{sov}\r\n{soc}\r\n{eov}\r\n{eoc}\r\n", 3),
+    ] {
+        let bad = validate(&["-"], text);
+        assert_eq!(bad.status.code(), Some(2));
+        assert!(bad.stdout.is_empty());
+        assert!(String::from_utf8(bad.stderr).unwrap()
+            .contains(&format!("Linha {line}: fechamento fora de ordem")));
+    }
+    for text in [
+        "{soc}\n{sov}\n{eov}\n{eoc}\n",
+        "{sov}\n{soc}\n{eoc}\n{eov}\n",
+        "{soc}\n{eoc}\n{sov}\n{eov}\n",
+    ] {
+        assert!(validate(&["-"], text).status.success());
+    }
+}
