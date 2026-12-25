@@ -15,15 +15,17 @@ flowchart TD
   subgraph APP["Componentes do projeto"]
     CLI("Entrada, opções e saída padrão<br/>src/main.rs")
     T("Transposição no texto original<br/>src/main.rs")
-    S("Modelo, validação e exportação<br/>src/songbook.rs")
+    S("Modelo e exportação<br/>src/songbook.rs")
+    V("Pilha de validação de seções<br/>src/songbook.rs")
     M("Notas, acordes e semitons<br/>src/music.rs")
     CLI -->|"mantém o formato do texto"| T
     CLI -->|"valida / exporta"| S
     T -->|"interpreta e transpõe acordes"| M
     S -->|"interpreta acordes e tonalidade"| M
+    S -->|"confere aninhamento"| V
   end
   classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
-  class CLI,T,S,M card;
+  class CLI,T,S,M,V card;
   style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
   linkStyle default stroke:#51466e,stroke-width:2px
 ```
@@ -158,8 +160,9 @@ printf '{title: Ensaio}\n{key: Am}\n{soc}\n[Am]Luz\n{eoc}\n' |
 A validação bem-sucedida imprime `Cifra válida.`, termina com código 0 e não imprime a letra ou o
 resultado da transposição. Para validar seu arquivo local, troque o `-`
 por um caminho, por exemplo `cargo run --quiet --offline -- --validar minha-cifra.cho`. O diagnóstico de tom inválido indica a linha sem repetir o conteúdo do metadado.
-Metadados inválidos e seções sem fechamento produzem diagnóstico no stderr
-e código 2. A validação não verifica teoria musical.
+Metadados inválidos, seções sem fechamento ou fechadas fora da ordem de abertura
+produzem diagnóstico no stderr e código 2. Seções distintas podem ser aninhadas,
+mas a última aberta precisa ser fechada primeiro (como ocorre na saída HTML). A validação não verifica teoria musical.
 
 ## Roteiro de qualidade
 
@@ -170,3 +173,14 @@ Consulte o [guia de validação e manutenção](docs/GUIA_DE_VALIDACAO.md) para 
 Como manter a extensão e o baixo de um acorde durante uma mudança de tom? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Distribuição
+
+A versão 0.1.0 é uma CLI local, sem dependências de terceiros no Cargo.toml.
+Para verificar o pacote local sem publicar, use `cargo package --offline --locked`
+em uma árvore limpa. O CI reconstrói o pacote duas vezes, compara os hashes e
+executa a suíte a partir do pacote extraído.
+Não existe licença autoral explícita neste repositório; autorização de
+redistribuição comercial precisa ser definida pelo proprietário. Use apenas
+material musical próprio ou autorizado. Não há catálogo externo nem publicação
+automática de conteúdo.
